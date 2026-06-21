@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forfecarea · Rezistența Materialelor</title>
+<meta name="description" content="Aplicație pentru calculul tensiunilor și deformațiilor la solicitarea de forfecare: nituri, buloane, suduri și pene.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="40" height="40">
+        <rect x="3" y="11" width="34" height="8" rx="1" class="bm-bar"/>
+        <rect x="3" y="21" width="34" height="8" rx="1" class="bm-bar"/>
+        <line x1="20" y1="6" x2="20" y2="34" class="bm-plane"/>
+        <path d="M12 8 l-3 3 3 3" class="bm-arrow"/>
+        <path d="M28 32 l3 -3 -3 -3" class="bm-arrow"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>FORFECAREA</h1>
+      <p>Calculul tensiunilor și deformațiilor · Rezistența Materialelor</p>
+    </div>
+  </div>
+  <div class="topbar-meta">
+    <span class="unit-note">unități: N · mm · MPa</span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab is-active" data-tab="simpla" role="tab">
+    <span class="tab-idx">VII.1</span><span class="tab-name">Forfecare simplă</span>
+  </button>
+  <button class="tab" data-tab="nituri" role="tab">
+    <span class="tab-idx">VII.3.1</span><span class="tab-name">Nituri / Buloane</span>
+  </button>
+  <button class="tab" data-tab="suduri" role="tab">
+    <span class="tab-idx">VII.3.2</span><span class="tab-name">Cordoane de sudură</span>
+  </button>
+  <button class="tab" data-tab="pana" role="tab">
+    <span class="tab-idx">VII.4</span><span class="tab-name">Asamblare cu pană</span>
+  </button>
+</nav>
+
+<main class="stage">
+
+  <!-- ============ FORFECARE SIMPLĂ ============ -->
+  <section class="panel is-active" id="panel-simpla">
+    <div class="panel-grid">
+      <div class="card inputs">
+        <div class="card-head"><h2>Date de intrare</h2></div>
+
+        <div class="seg" role="group" aria-label="Tip problemă">
+          <button class="seg-btn is-active" data-mode="ver">Verificare</button>
+          <button class="seg-btn" data-mode="dim">Dimensionare</button>
+          <button class="seg-btn" data-mode="cap">Forță capabilă</button>
+        </div>
+
+        <div class="field"><label>Forța tăietoare T <span>[N]</span></label>
+          <input type="number" id="s_T" value="120000" data-need="ver,dim"></div>
+        <div class="field"><label>Aria secțiunii A <span>[mm²]</span></label>
+          <input type="number" id="s_A" value="760" data-need="ver,cap"></div>
+        <div class="field"><label>Tensiune admisibilă τ<sub>a</sub> <span>[MPa]</span></label>
+          <input type="number" id="s_ta" value="90" data-need="ver,dim,cap"></div>
+
+        <div class="sub-head">Deformația de forfecare <span>(opțional)</span></div>
+        <div class="field-row">
+          <div class="field"><label>Distanța e <span>[mm]</span></label>
+            <input type="number" id="s_e" value="" placeholder="–"></div>
+          <div class="field"><label>Modul transversal G <span>[MPa]</span></label>
+            <input type="number" id="s_G" value="" placeholder="81000"></div>
+        </div>
+
+        <button class="run" data-calc="simpla">Calculează</button>
+      </div>
+
+      <div class="card output">
+        <div class="schematic"><div id="svg-simpla"></div></div>
+        <div class="results" id="res-simpla">
+          <p class="placeholder">Completează datele și apasă <b>Calculează</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NITURI / BULOANE ============ -->
+  <section class="panel" id="panel-nituri">
+    <div class="panel-grid">
+      <div class="card inputs">
+        <div class="card-head"><h2>Date de intrare</h2>
+          <button class="ex-btn" data-ex="nituri">Exemplu P&nbsp;VII.1</button></div>
+
+        <div class="field"><label>Forța F <span>[N]</span></label>
+          <input type="number" id="n_F" value="120000"></div>
+        <div class="field-row">
+          <div class="field"><label>Diametru tijă d <span>[mm]</span></label>
+            <input type="number" id="n_d" value="17"></div>
+          <div class="field"><label>Număr nituri n <span>[–]</span></label>
+            <input type="number" id="n_n" value="3"></div>
+        </div>
+        <div class="field"><label>Secțiuni de forfecare s <span>[–] (1 = simplă, 2 = dublă)</span></label>
+          <input type="number" id="n_s" value="2"></div>
+
+        <div class="sub-head">Strivire</div>
+        <div class="field-row">
+          <div class="field"><label>Grosime tablă centrală / guseu t <span>[mm]</span></label>
+            <input type="number" id="n_t" value="10"></div>
+          <div class="field"><label>2·t₁ (table laterale) <span>[mm]</span></label>
+            <input type="number" id="n_t1" value="14" placeholder="opțional"></div>
+        </div>
+
+        <div class="sub-head">Rezistențe admisibile</div>
+        <div class="field-row">
+          <div class="field"><label>τ<sub>a</sub> <span>[MPa]</span></label>
+            <input type="number" id="n_ta" value="90"></div>
+          <div class="field"><label>σ<sub>a,str</sub> <span>[MPa]</span></label>
+            <input type="number" id="n_str" value="250"></div>
+        </div>
+
+        <div class="sub-head">Secțiune slăbită <span>(opțional)</span></div>
+        <div class="field-row">
+          <div class="field"><label>Aria brută ΣA <span>[mm²]</span></label>
+            <input type="number" id="n_Anet" value="1520" placeholder="–"></div>
+          <div class="field"><label>σ<sub>a</sub> <span>[MPa]</span></label>
+            <input type="number" id="n_sa" value="150" placeholder="–"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Grosime tablă t<sub>sl</sub> <span>[mm]</span></label>
+            <input type="number" id="n_tsl" value="7" placeholder="–"></div>
+          <div class="field"><label>Nr. găuri pe secțiune k <span>[–]</span></label>
+            <input type="number" id="n_k" value="2"></div>
+        </div>
+
+        <button class="run" data-calc="nituri">Calculează</button>
+      </div>
+
+      <div class="card output">
+        <div class="schematic"><div id="svg-nituri"></div></div>
+        <div class="results" id="res-nituri">
+          <p class="placeholder">Completează datele și apasă <b>Calculează</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SUDURI ============ -->
+  <section class="panel" id="panel-suduri">
+    <div class="panel-grid">
+      <div class="card inputs">
+        <div class="card-head"><h2>Date de intrare</h2>
+          <button class="ex-btn" data-ex="suduri">Exemplu P&nbsp;VII.2</button></div>
+
+        <div class="field"><label>Tip cordon</label>
+          <select id="w_type">
+            <option value="cap">Cap la cap (întindere)</option>
+            <option value="frontal">Suprapusă frontală</option>
+            <option value="colt_t">Colț în T (frontal)</option>
+            <option value="lateral1" selected>Colț lateral — 1 cordon</option>
+            <option value="lateral2">Colț lateral — 2 cordoane (simetric)</option>
+          </select></div>
+
+        <div class="seg" role="group" aria-label="Tip problemă">
+          <button class="seg-btn is-active" data-mode="dim">Dimensionare (l)</button>
+          <button class="seg-btn" data-mode="ver">Verificare (τ, σ)</button>
+        </div>
+
+        <div class="field"><label>Forța F <span>[N]</span></label>
+          <input type="number" id="w_F" value="107485"></div>
+        <div class="field"><label>Grosime minimă table t<sub>min</sub> <span>[mm]</span></label>
+          <input type="number" id="w_t" value="10"></div>
+        <div class="field" data-need="ver"><label>Lungime efectivă cordon l <span>[mm]</span></label>
+          <input type="number" id="w_l" value="183"></div>
+
+        <div class="field"><label>σ<sub>a</sub> material de bază <span>[MPa]</span></label>
+          <input type="number" id="w_sa" value="140"></div>
+
+        <button class="run" data-calc="suduri">Calculează</button>
+      </div>
+
+      <div class="card output">
+        <div class="schematic"><div id="svg-suduri"></div></div>
+        <div class="results" id="res-suduri">
+          <p class="placeholder">Completează datele și apasă <b>Calculează</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PANĂ ============ -->
+  <section class="panel" id="panel-pana">
+    <div class="panel-grid">
+      <div class="card inputs">
+        <div class="card-head"><h2>Date de intrare</h2></div>
+
+        <div class="seg" role="group" aria-label="Tip problemă">
+          <button class="seg-btn is-active" data-mode="dim">Dimensionare (l)</button>
+          <button class="seg-btn" data-mode="ver">Verificare</button>
+        </div>
+
+        <div class="field-row">
+          <div class="field"><label>Moment M <span>[N·mm]</span></label>
+            <input type="number" id="p_M" value="120000"></div>
+          <div class="field"><label>Diametru arbore d <span>[mm]</span></label>
+            <input type="number" id="p_d" value="40"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Lățime pană b <span>[mm]</span></label>
+            <input type="number" id="p_b" value="12"></div>
+          <div class="field"><label>Înălțime pană h <span>[mm]</span></label>
+            <input type="number" id="p_h" value="8"></div>
+        </div>
+        <div class="field" data-need="ver"><label>Lungime pană l <span>[mm]</span></label>
+          <input type="number" id="p_l" value="150"></div>
+
+        <div class="field-row">
+          <div class="field"><label>τ<sub>a</sub> <span>[MPa]</span></label>
+            <input type="number" id="p_ta" value="40"></div>
+          <div class="field"><label>σ<sub>a,str</sub> <span>[MPa]</span></label>
+            <input type="number" id="p_str" value="10"></div>
+        </div>
+
+        <button class="run" data-calc="pana">Calculează</button>
+      </div>
+
+      <div class="card output">
+        <div class="schematic"><div id="svg-pana"></div></div>
+        <div class="results" id="res-pana">
+          <p class="placeholder">Completează datele și apasă <b>Calculează</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Relații conform cap. VII — <i>Teoria elasticității și rezistența materialelor</i></span>
+  <span class="foot-sep">·</span>
+  <span>Rezultatele se verifică întotdeauna manual înainte de utilizare în proiectare.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
